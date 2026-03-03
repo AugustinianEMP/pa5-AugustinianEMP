@@ -1,6 +1,6 @@
 module Main where
 
-import Control.Monad()
+import Control.Monad ()
 import Data.List(maximumBy)
 import Data.Ord(comparing)
 import qualified Data.Map.Strict as M
@@ -55,9 +55,28 @@ mode :: Probability a -> a
 mode (Probability xs) = fst $ maximumBy (comparing snd) xs
 
 
+-- part 4
+
+rollingStones :: Array Int (Probability Int)
+rollingStones = listArray (1, 50) [ compute n | n <- [1..50] ]
+  where
+    compute n = normalize $ do
+        d <- roll
+        if d >= n
+            then pure 1
+            else (1+) <$> (rollingStones ! (n - d))
+
+firstPlayerWin :: Int -> Double
+firstPlayerWin n =
+    let dist = getProbabilities (rollingStones ! n)
+    in sum [ p | (k, p) <- dist, odd k ]
+
+
 main :: IO ()
 main = do
     putStrLn "Mode of rollDice 100:"
     print $ mode (rollDice 100)
     
+    putStrLn "\nRollingStones 1st Player win probabilities (2-50):"
+    mapM_ (\n -> printf "%2d: %.2f%%\n" n (firstPlayerWin n * 100)) [2..50]
     
